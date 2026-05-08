@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lukho Sichwayi — Junior Software Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+  --bg: #d0d0d0;
+  --surface: #c0c0c0;
+  --accent: #e8ff47;
+  --accent2: #ff6b35;
+  --text: #111111;
+  --muted: #444444;
+  --border: #aaaaaa;
+}
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-follower {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.3s ease;
+      mix-blend-mode: difference;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0.6;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(200,200,200,0.92);
+      border-color: var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+      
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8rem 3rem 5rem;
+      position: relative;
+      z-index: 2;
+      background: url('Lukho Sichwayi (3).jpg') center 30% / cover no-repeat;
+    }
+    .hero-right::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--bg) 0%,
+     rgba(10,10,8,0.6) 40%,
+    transparent 100%
+    
+  );
+  z-index: 1;
+}
+
+    .hero-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.3s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.5s forwards;
+    }
+
+    .hero-name span {
+      display: block;
+      color: var(--accent);
+      -webkit-text-stroke: 1px rgba(0,0,0,0.1);
+    }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      color: var(--muted);
+      margin-top: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.7s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.9s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid;
+      transition: all 0.25s;
+      cursor: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .btn-primary:hover { background: transparent; color: var(--accent); }
+    .btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-graphic {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Animated geometric shape */
+    .geo-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid;
+      animation: spin linear infinite;
+    }
+    .geo-ring:nth-child(1) { width: 400px; height: 400px; border-color: rgba(232,255,71,0.15); animation-duration: 20s; }
+    .geo-ring:nth-child(2) { width: 300px; height: 300px; border-color: rgba(232,255,71,0.1); animation-duration: 15s; animation-direction: reverse; top: 30%; left: 20%; }
+    .geo-ring:nth-child(3) { width: 200px; height: 200px; border-color: rgba(255,107,53,0.2); animation-duration: 10s; top: 50%; left: 40%; }
+
+    .hero-initials {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18rem;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(232,255,71,0.1);
+      line-height: 1;
+      user-select: none;
+      animation: fadeIn 1.5s ease 0.5s both;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 3rem;
+      left: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeIn 1s ease 1.5s forwards;
+    }
+    .scroll-line {
+      width: 40px;
+      height: 1px;
+      background: var(--muted);
+      animation: expandLine 1s ease 1.8s both;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 7rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5rem);
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 3rem;
+    }
+
+    /* ABOUT */
+    #about {
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 100%;
+      padding: 7rem 3rem;
+    }
+
+    #about .about-text {
+      max-width: 600px;
+    }
+
+    .about-bio {
+      font-family: 'serif', serif;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: var(--text);
+      font-style: solid;
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+ 
+    }
+
+    .about-meta {
+      margin-top: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 1.5rem;
+      align-items: baseline;
+      font-size: 0.75rem;
+      border-bottom: 1px solid var(--text);
+      padding-bottom: 0.75rem;
+    }
+    .meta-label { color: var(--muted); min-width: 120px; letter-spacing: 0.1em; }
+    .meta-value { color: var(--text); }
+
+    .about-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12rem;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--text);
+      user-select: none;
+      text-align: right;
+    }
+
+    /* SKILLS */
+    #skills {
+      border-top: 1px solid var(--border);
+      max-width: 100%;
+      padding: 7rem 3rem;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    .skill-card {
+      background: var(--bg);
+      padding: 2rem;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .skill-card:hover { background: var(--surface); }
+    .skill-card:hover::after { width: 100%; }
+
+    .skill-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+    .skill-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+    .skill-type {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* EXPERIENCE */
+    #experience {
+      border-top: 1px solid var(--border);
+      max-width: 100%;
+      padding: 7rem 3rem;
+    }
+
+    .timeline {
+      position: relative;
+      margin-top: 3rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      padding-left: 3rem;
+      padding-bottom: 4rem;
+      position: relative;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 0.4rem;
+      width: 9px; height: 9px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .tl-date {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .tl-role {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+    .tl-company {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .tl-desc {
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 600px;
+    }
+
+    /* PROJECTS */
+    #projects {
+      border-top: 1px solid var(--border);
+      max-width: 100%;
+      padding: 7rem 3rem;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .project-card {
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+      background: var(--surface);
+    }
+    .project-card:hover { border-color: var(--accent); }
+    .project-card:hover .project-arrow { transform: translate(4px, -4px); }
+
+    .project-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .project-card:hover .project-num { -webkit-text-stroke-color: var(--accent); opacity: 0.4; }
+
+    .project-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    .project-desc {
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .project-status {
+      display: inline-block;
+      margin-top: 1.5rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid;
+    }
+    .status-done { color: var(--accent); border-color: var(--accent); }
+    .status-wip { color: var(--accent2); border-color: var(--accent2); }
+
+    .project-arrow {
+      position: absolute;
+      top: 2rem; right: 2rem;
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+      color: var(--muted);
+    }
+
+     /* CONTACT */
+    #contact { padding: 5rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; border-bottom: none; }
+    .contact-headline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 6vw, 6rem); line-height: 0.95; color: var(--white); }
+    .contact-headline span { color: var(--accent); display: block; }
+    .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+    .contact-row { display: flex; align-items: center; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    .contact-row label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); width: 80px; flex-shrink: 0; }
+    .contact-row a, .contact-row span { color: var(--text); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+    .contact-row a:hover { color: var(--accent); }
+
+    #contact {
+  border-top: 1px solid var(--border);
+  padding: 7rem 3rem;
+  padding-top: 8rem;
+  padding-bottom: 8rem;
+}
+
+
+.contact-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25rem;
+  align-items: center;
+}
+
+.contact-headline {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 6vw, 6rem);
+  line-height: 0.95;
+  color: var(--text);
+}
+
+.contact-headline span {
+  color: var(--accent);
+}
+
+    footer { border-top: 1px solid var(--border); padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center; }
+    footer p { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .footer-accent { color: var(--accent); }
+    footer {
+      padding: 2rem 3rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes expandLine {
+      from { width: 0; }
+      to { width: 40px; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      #about { grid-template-columns: 1fr; padding: 4rem 1.5rem; }
+      .about-number { display: none; }
+      nav { padding: 1rem 1.5rem; }
+      nav .nav-links { display: none; }
+      section, #skills, #experience, #projects, #contact { padding: 4rem 1.5rem; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .hero-left { padding: 7rem 1.5rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+
+  <!-- Nav -->
+  <nav id="navbar">
+    <div class="nav-logo">LS</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-left">
+      <p class="hero-tag">Available for opportunities</p>
+      <h1 class="hero-name">
+        LUKHO<br>
+        <span>SICHWAYI</span>
+      </h1>
+      <p class="hero-title">Junior Software Tester & QA Engineer</p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">View Work</a>
+        <a href="#contact" class="btn btn-secondary">Get In Touch</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-graphic">
+        <div class="geo-ring"></div>
+        <div class="geo-ring"></div>
+        <div class="geo-ring"></div>
+        <div class="hero-initials">LS</div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- About -->
+  <div id="about">
+    
+    <div class="about-text reveal">
+      <p class="section-label">About Me</p>
+      <h2 class="section-title">The Story</h2>
+      <p class="about-bio">
+        I’m an ISTQB-certified Junior Software Tester with over two years of practical experience in manual testing.
+        I’m skilled at designing test cases and managing defects, especially in Agile teams. 
+        I’m comfortable using tools like JIRA and HP ALM to log and track issues. 
+        I’ve also worked with API testing using Postman and have some experience with basic test automation using Playwright. 
+        I have a solid understanding of the software development and testing lifecycle, and I’m committed to helping deliver high-quality software through thorough and organized testing.
+      </p>
+      
+  <div class="meta-row">
+    <span class="meta-label">Qualifications</span>
+  <ul class="meta-list">
+    <li>National Diploma in ICT — Applications Development</li>
+    <li>NQF Level 6 Business Analysis</li>
+    <li>ISTQB Foundation Level</li>
+  </ul>
+  </div>
+        <div class="meta-row">
+          <span class="meta-label">Experience</span>
+          <span class="meta-value">1 Year @ Mindworx Academy</span>
+          <span class="meta-value">1 Year @ Rand Merchant Bank</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Focus</span>
+          <span class="meta-value">SDLC/ STLC Requirements — development - Test → Deploy</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Location</span>
+          <span class="meta-value">South Africa</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-number reveal">01</div>
+  </div>
+
+  <!-- Skills -->
+  <div id="skills">
+    <div class="reveal">
+      <p class="section-label">What I Bring</p>
+      <h2 class="section-title">Skills</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-icon">🗄️</div>
+        <div class="skill-name">SQL</div>
+        <div class="skill-type">Database / Technical</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🐍</div>
+        <div class="skill-name">Python</div>
+        <div class="skill-type">Programming Language</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">📋</div>
+        <div class="skill-name">Asana Board</div>
+        <div class="skill-type">Project Management</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🔄</div>
+        <div class="skill-name">Agile & Scrum</div>
+        <div class="skill-type">Methodology</div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">Excel</div>
+        <div class="skill-type">Intermediate / Productivity</div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">🔍</div>
+        <div class="skill-name">Manual Testing</div>
+        <div class="skill-type">Core Competency</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">⚙️</div>
+        <div class="skill-name">Automation Testing</div>
+        <div class="skill-type">Core Competency</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">API Testing</div>
+        <div class="skill-type">Core Competency</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">Playwright</div>
+        <div class="skill-type">Tool / Framework</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🐞</div>
+        <div class="skill-name">JIRA</div>
+        <div class="skill-type">Defect Tracking</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🗂️</div>
+        <div class="skill-name">HP ALM</div>
+        <div class="skill-type">Test Management</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">📋</div>
+        <div class="skill-name">Test Case Design</div>
+        <div class="skill-type">Methodology</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Experience -->
+  <div id="experience">
+    <div class="reveal">
+      <p class="section-label">Where I've Been</p>
+      <h2 class="section-title">Experience</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="tl-date">2025 — 2026</div>
+        <div class="tl-role">Junior Software Engineer</div>
+        <div class="tl-company">Mindworx Academy</div>
+        <div class="tl-desc">
+          Contributed to a group project designed to replace manual processes within the company. 
+          Participated in the full software development lifecycle — from gathering and analysing requirements, 
+          building and testing the system, all the way through to deployment. Worked closely with mentors 
+          to sharpen both technical and collaborative skills in a real consulting environment.
+        </div>
+    </div>
+  </div>
+
+<div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="tl-date">2024 — 2025</div>
+        <div class="tl-role">Junior Test Analyst</div>
+        <div class="tl-company">RMB</div>
+        <div class="tl-desc">
+         Contributed to Test analysis activities across multiple software projects, 
+         specializing in test case design, automated and manual execution, and 
+         defect lifecycle management using tools such as [HP ALM,JIRA, Beyond Compare & etc]. 
+         Collaborated with development teams and senior test analysts 
+         to implement rigorous testing frameworks aligned with Agile methodologies. 
+         This role enhanced skills in test automation, debugging, and comprehensive software delivery pipelines.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Projects -->
+  <div id="projects">
+    <div class="reveal">
+      <p class="section-label">What I've Built</p>
+      <h2 class="section-title">Projects</h2>
+      <h1>Software Development </h1>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-arrow">↗</div>
+        <div class="project-name">Attendance Automation</div>
+        <div class="project-desc">
+          An automated attendance tracking system built to replace the slow, error-prone manual 
+          process. Designed to save time and improve accuracy across the organisation.
+        </div>
+        <span class="project-status status-done">Completed</span>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-num">02</div>
+        <div class="project-arrow">↗</div>
+        <div class="project-name">Maintenance Booking System</div>
+        <div class="project-desc">
+          A digital booking platform that streamlines how maintenance requests are logged, 
+          assigned, and tracked. Replacing paper-based workflows with an efficient system.
+        </div>
+        <span class="project-status status-wip">Completed</span>
+      </div>
+    <div><h1>Software Testing </h1>
+          
+      <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-arrow">↗</div>
+        <div class="project-name">Playwright Test</div>
+        <div class="project-desc">
+          Currently in progress.
+        </div>
+        <span class="project-status status-done">Coming</span>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- Contact -->
+<div id="contact">
+  <div class="contact-inner">
+
+    <div class="contact-headline reveal">
+      LET'S <span>WORK</span><br>TOGETHER
+    </div>
+
+    <div class="contact-info reveal">
+      <div class="contact-row">
+        <label>Email</label>
+        <a href="mailto:lukhosichwayi@gmail.com">lukhosichwayi@gmail.com</a>
+      </div>
+      <div class="contact-row">
+        <label>GitHub</label>
+        <a href="#" target="_blank">https://github.com/Lukho-Sichwayi/Lukho-Sichwayi.git</a>
+      </div>
+      <div class="contact-row">
+        <label>LinkedIn</label>
+        <a href="https://www.linkedin.com/in/lukho-sichwayi-9b09581ba" target="_blank">linkedin.com/in/lukho-sichwayi</a>
+      </div>
+      <div class="contact-row">
+        <label>Location</label>
+        <span>Gauteng, South Africa</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  
+    <div style="margin-top: 1rem;">
+        <a href="lukhosichwayi@gmail.com" class="btn filled">Send Me a Message →</a>
+    </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>© 2026 Lukho Sichwayi</span>
+    <span>Junior Software Engineer in Testing — South Africa</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const follower = document.getElementById('cursorFollower');
+    let mouseX = 0, mouseY = 0, followerX = 0, followerY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursor.style.left = mouseX - 6 + 'px';
+      cursor.style.top = mouseY - 6 + 'px';
+    });
+
+    function animateFollower() {
+      followerX += (mouseX - followerX) * 0.12;
+      followerY += (mouseY - followerY) * 0.12;
+      follower.style.left = followerX - 18 + 'px';
+      follower.style.top = followerY - 18 + 'px';
+      requestAnimationFrame(animateFollower);
+    }
+    animateFollower();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'scale(2)';
+        follower.style.transform = 'scale(1.5)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'scale(1)';
+        follower.style.transform = 'scale(1)';
+      });
+    });
+
+    // Navbar scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
+
+ 
+
